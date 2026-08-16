@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Flappy Bird Ultra - High Quality HTML5 Arcade</title>
+  <meta name="description" content="A high-quality, standalone HTML5 Flappy Bird arcade game with procedural graphics and Web Audio API sounds.">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Retro gaming font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka:wght@600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Game Container with Arcade Bezel -->
+    <div id="game-wrapper">
+      <canvas id="game-canvas" width="360" height="640"></canvas>
+
+      <!-- Scanline / CRT Vignette Overlay (Optional aesthetic toggle) -->
+      <div id="crt-overlay" class="crt-overlay"></div>
+
+      <!-- UI Overlays -->
+      <div id="ui-container">
+        <!-- Floating Quick Settings (Top Bar) -->
+        <header id="top-bar">
+          <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+            </svg>
+          </button>
+
+          <button id="btn-pause" class="icon-btn hidden" title="Pause Game (P / Esc)" aria-label="Pause Game">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+
+          <button id="btn-stats-open" class="icon-btn" title="View Statistics" aria-label="Statistics">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+            </svg>
+          </button>
+
+          <button id="btn-settings" class="icon-btn" title="Game Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+          </button>
+        </header>
+
+        <!-- Live Score in gameplay -->
+        <div id="live-score-display" class="hidden">
+          <span id="live-score-num">0</span>
+        </div>
+
+        <!-- Pause Modal -->
+        <div id="pause-modal" class="modal-backdrop hidden">
+          <div class="pixel-card">
+            <h2 class="card-title">PAUSED</h2>
+            <div class="btn-group-v">
+              <button id="btn-resume" class="btn btn-primary">RESUME (Space)</button>
+              <button id="btn-restart-pause" class="btn btn-secondary">RESTART</button>
+              <button id="btn-menu-pause" class="btn btn-neutral">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-backdrop hidden">
+          <div class="pixel-card">
+            <h2 class="card-title">SETTINGS</h2>
+
+            <div class="setting-row">
+              <span>Difficulty:</span>
+              <div class="segmented-control" id="difficulty-control">
+                <button class="seg-btn" data-diff="easy">Easy</button>
+                <button class="seg-btn active" data-diff="normal">Normal</button>
+                <button class="seg-btn" data-diff="hard">Hard</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span>Theme:</span>
+              <div class="segmented-control" id="theme-control">
+                <button class="seg-btn active" data-theme="night">Night</button>
+                <button class="seg-btn" data-theme="day">Day</button>
+                <button class="seg-btn" data-theme="sunset">Sunset</button>
+                <button class="seg-btn" data-theme="auto">Auto</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span>BGM Music:</span>
+              <button id="btn-toggle-bgm" class="toggle-switch">OFF</button>
+            </div>
+
+            <div class="setting-row">
+              <span>CRT Scanlines:</span>
+              <button id="btn-toggle-crt" class="toggle-switch">OFF</button>
+            </div>
+
+            <div class="btn-group-v" style="margin-top: 18px;">
+              <button id="btn-close-settings" class="btn btn-primary">DONE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics Modal -->
+        <div id="stats-modal" class="modal-backdrop hidden">
+          <div class="pixel-card">
+            <h2 class="card-title">STATISTICS</h2>
+            <div class="stats-list">
+              <div class="stat-item"><span>High Score:</span><strong id="stat-high-score">0</strong></div>
+              <div class="stat-item"><span>Games Played:</span><strong id="stat-games-played">0</strong></div>
+              <div class="stat-item"><span>Total Flaps:</span><strong id="stat-total-flaps">0</strong></div>
+              <div class="stat-item"><span>Total Score:</span><strong id="stat-total-score">0</strong></div>
+              <div class="stat-item"><span>Avg Score:</span><strong id="stat-avg-score">0.0</strong></div>
+            </div>
+            <div class="btn-group-v" style="margin-top: 16px;">
+              <button id="btn-close-stats" class="btn btn-primary">BACK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Key Bindings Hint -->
+    <div id="desktop-hints" class="desktop-hints">
+      <span>[Space / Tap / Click] Flap</span> •
+      <span>[P / Esc] Pause</span> •
+      <span>[M] Mute</span>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/engine/audio.js"></script>
+  <script src="js/engine/storage.js"></script>
+  <script src="js/engine/input.js"></script>
+  <script src="js/engine/renderer.js"></script>
+  <script src="js/entities/particle.js"></script>
+  <script src="js/entities/background.js"></script>
+  <script src="js/entities/pipe.js"></script>
+  <script src="js/entities/bird.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/stateMachine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
